@@ -121,7 +121,7 @@ export class MailhogAdapter implements IEmailProviderAdapter {
 
   async sendEmail(params: SendEmailParams): Promise<SendEmailResult> {
     try {
-      await sendSmtpMail("localhost", 1025, {
+      await sendSmtpMail("localhost", 1026, {
         from: params.from,
         to: params.to,
         subject: params.subject,

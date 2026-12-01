@@ -54,21 +54,21 @@ check-docker: ## Check Docker installation and requirements
 		echo ""; \
 		exit 1; \
 	}
-	@command -v docker-compose >/dev/null 2>&1 || docker compose version >/dev/null 2>&1 || { \
-		echo "$(RED)❌ docker-compose is not installed!$(NC)"; \
+	@docker compose version >/dev/null 2>&1 || { \
+		echo "$(RED)❌ docker compose is not installed!$(NC)"; \
 		echo ""; \
-		echo "$(YELLOW)Please install docker-compose:$(NC)"; \
+		echo "$(YELLOW)Please install docker compose:$(NC)"; \
 		echo "  https://docs.docker.com/compose/install/"; \
 		echo ""; \
 		exit 1; \
 	}
 	@echo "$(GREEN)✅ Docker is installed and running$(NC)"
 	@docker --version
-	@docker-compose --version 2>/dev/null || docker compose version
+	@docker compose version
 
 check-ports: ## Check if required ports are available
 	@echo "$(BLUE)🔍 Checking required ports...$(NC)"
-	@for port in 3000 3001 3002 6379 9001 9002 27017 8081 1025 8025; do \
+	@for port in 3000 3001 3002 6379 9001 9002 27017 8081 1026 8025; do \
 		if lsof -Pi :$$port -sTCP:LISTEN -t >/dev/null 2>&1; then \
 			echo "$(YELLOW)⚠️  Port $$port is already in use$(NC)"; \
 			lsof -Pi :$$port -sTCP:LISTEN | head -2; \
@@ -105,7 +105,7 @@ verify: ## Verify system requirements (git, node, pnpm, ports)
 	@echo ""
 	@echo "$(BLUE)🔌 Checking required ports:$(NC)"
 	@ports_in_use=0; \
-	for port in 3000 3001 3002 6379 9001 9002 27017 8081 1025 8025; do \
+	for port in 3000 3001 3002 6379 9001 9002 27017 8081 1026 8025; do \
 		if lsof -Pi :$$port -sTCP:LISTEN -t >/dev/null 2>&1; then \
 			echo "$(YELLOW)⚠️  Port $$port is in use$(NC)"; \
 			ports_in_use=$$((ports_in_use + 1)); \
@@ -208,7 +208,7 @@ check-types: ## Type check
 
 docker-start: check-docker ## Start Docker services
 	@echo "$(BLUE)🐳 Starting Docker services...$(NC)"
-	@cd docker && docker-compose -f docker-compose.dev.yml up -d redis mongodb mongo-express mailhog silo qdrant log-viewer || { \
+	@cd docker && docker compose -f docker-compose.dev.yml up -d redis mongodb mongo-express mailhog silo qdrant log-viewer || { \
 		echo "$(RED)❌ Failed to start Docker services!$(NC)"; \
 		echo ""; \
 		echo "$(YELLOW)Common issues:$(NC)"; \
@@ -251,14 +251,14 @@ docker-health: ## Check health of Docker services
 	@echo ""
 
 docker-stop: ## Stop Docker services
-	cd docker && docker-compose -f docker-compose.dev.yml down
+	cd docker && docker compose -f docker-compose.dev.yml down
 
 docker-clean: ## Stop and remove volumes
-	cd docker && docker-compose -f docker-compose.dev.yml down -v
+	cd docker && docker compose -f docker-compose.dev.yml down -v
 
 docker-logs: ## Show Docker logs
 	$(BANNER)
-	cd docker && docker-compose -f docker-compose.dev.yml logs -f
+	cd docker && docker compose -f docker-compose.dev.yml logs -f
 
 launcher-deploy: ## Build and deploy widget to Silo
 	@echo "$(BLUE)📦 Building and deploying widget...$(NC)"

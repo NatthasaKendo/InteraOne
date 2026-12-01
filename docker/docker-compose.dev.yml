@@ -56,7 +56,7 @@ services:
     container_name: InteraOne-mailhog-dev
     restart: unless-stopped
     ports:
-      - "1025:1025"  # SMTP server port
+      - "1026:1025"  # SMTP server port (host 1026 -> container 1025; host 1025 taken by Razer GMS3)
       - "8025:8025"  # Web UI port
     networks:
       - InteraOne-dev-network
